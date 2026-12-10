@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.1.2 — 2026-12-10
+
+- Publish the tested npm tarball from GitHub Actions using Trusted Publishing with provenance, and attach the same tarball to the GitHub Release.
+
 ## 1.1.1 — 2026-11-30
 
 - Ship the agent Skill in English for both Codex and Claude. The completion language setting continues to control shell descriptions.

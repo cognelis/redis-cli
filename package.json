@@ -1,6 +1,6 @@
 {
   "name": "@cognelis/redys-cli",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Profile-aware Redis CLI for people and agents",
   "repository": {
     "type": "git",

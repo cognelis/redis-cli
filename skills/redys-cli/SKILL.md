@@ -1,6 +1,6 @@
 ---
 name: redys-cli
-version: 1.1.1
+version: 1.1.2
 description: Use redys-cli to connect to Redis, select a logical database, find keys, read typed values, export scan results, and preview authorized writes.
 ---
 
