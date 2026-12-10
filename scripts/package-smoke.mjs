@@ -1,7 +1,7 @@
 // Exercise the packed files and its npm bin entry from a clean consumer project.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +23,10 @@ try {
     cwd: consumer, encoding: 'utf8', env: { ...process.env, HOME: consumer, CLAUDE_CONFIG_DIR: join(consumer, '.claude'), REDIS_CLI_CONFIG_DIR: join(dir, 'config') },
   });
   assert.equal(run('--version').trim(), pack.version);
-  assert.match(run('skills', 'show'), /^---\n/);
+  const markdown = run('skills', 'show');
+  assert.match(markdown, /^---\n/);
+  const frontmatter = markdown.split('\n---\n')[0];
+  assert.ok(frontmatter.split('\n').includes('version: ' + pack.version));
   for (const tool of ['.codex-plugin', '.claude-plugin']) {
     assert.equal(JSON.parse(readFileSync(join(installed, 'skills', tool, 'plugin.json'))).version, pack.version);
   }
@@ -35,6 +38,9 @@ try {
   const output = join(dir, 'exports', 'plan.json');
   assert.equal(run('keys', 'scan', '--dry-run', '--out-file', output), '');
   assert.equal(JSON.parse(readFileSync(output)).data.executed, false);
+  if (process.env.TESTED_PACKAGE_DIR) {
+    copyFileSync(join(dir, pack.filename), join(process.env.TESTED_PACKAGE_DIR, pack.filename));
+  }
   console.log('Verified packed redys-cli', pack.version);
 } finally {
   rmSync(dir, { recursive: true, force: true });

@@ -1,0 +1,62 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'cognelis/redis-cli' && !github.event.deleted
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  github-release:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: npm-package
+      - name: Release the verified tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          file="cognelis-redys-cli-${tag#v}.tgz"
+          if ! draft=$(gh release view "$tag" --json isDraft --jq .isDraft); then
+            gh release create "$tag" --verify-tag --draft --title "$tag" --generate-notes
+            draft=true
+          fi
+          if [[ "$draft" == true ]]; then
+            gh release upload "$tag" "$file" --clobber
+            gh release edit "$tag" --draft=false
+          else
+            gh release download "$tag" --pattern "$file" --dir "$RUNNER_TEMP"
+            cmp "$file" "$RUNNER_TEMP/$file"
+          fi
+
+  npm:
+    needs: github-release
+    if: vars.NPM_TRUSTED_PUBLISHING == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: npm-package
+      - name: Publish the verified tarball through npm trusted publishing
+        run: npm publish "./cognelis-redys-cli-${GITHUB_REF_NAME#v}.tgz" --access public --registry=https://registry.npmjs.org --provenance
