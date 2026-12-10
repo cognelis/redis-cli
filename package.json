@@ -1,0 +1,29 @@
+{
+  "name": "@cognelis/redys-cli",
+  "version": "1.1.1",
+  "description": "Profile-aware Redis CLI for people and agents",
+  "type": "module",
+  "bin": {
+    "redys-cli": "./bin/redys-cli.js",
+    "redis-agent-cli": "./bin/redys-cli.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    "README.zh-CN.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "test:package": "node scripts/package-smoke.mjs"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "@napi-rs/keyring": "^2.1.2",
+    "ioredis": "5.10.1"
+  }
+}

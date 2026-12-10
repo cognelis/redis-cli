@@ -1,0 +1,47 @@
+#compdef redys-cli redis-agent-cli
+zstyle ':completion:*:*:(redys-cli|redis-agent-cli):*' list-grouped no
+zstyle ':completion:*:*:(redys-cli|redis-agent-cli):*' verbose yes
+zstyle ':completion:*:*:(redys-cli|redis-agent-cli):*' file-list all
+
+_redys-cli() {
+  local -a subcommands options literals described expl
+  local line value description group output
+
+  case "${words[CURRENT-1]}" in
+    --out-file|--config-file) _files; return ;;
+  esac
+  if compset -P '--(out-file|config-file)='; then _files; return; fi
+  output="$(command "${words[1]}" __complete --menu "${words[@]:1:$((CURRENT - 2))}" "$PREFIX" 2>/dev/null)" || return 1
+
+  for line in ${(f)output}; do
+    [[ "$line" == ':'* ]] && continue
+    value="${line%%$'\t'*}"
+    line="${line#*$'\t'}"
+    description="${line%%$'\t'*}"
+    group="${line##*$'\t'}"
+    # _describe takes "value:description"; a literal colon must be escaped.
+    description="${description//:/\\:}"
+    case "$group" in
+      command) subcommands+=("${value}:${description}") ;;
+      option)  options+=("${value}:${description}") ;;
+      *)       if [[ -n $description ]]; then
+                 described+=("${value//:/\\:}:$description")
+               else
+                 literals+=("$value")
+               fi ;;
+    esac
+  done
+
+  local ret=1
+  (( ${#subcommands} )) && { _describe -t commands 'command' subcommands -l && ret=0 }
+  (( ${#described} ))   && { _describe -t values 'value' described -l && ret=0 }
+  (( ${#literals} ))    && { _wanted values expl 'value' compadd -l -d literals -a literals && ret=0 }
+  (( ${#options} ))     && { _describe -t options 'option' options -l && ret=0 }
+  return ret
+}
+
+if [[ "$funcstack[1]" == _redys-cli ]]; then
+  _redys-cli "$@"
+else
+  compdef _redys-cli redys-cli redis-agent-cli
+fi

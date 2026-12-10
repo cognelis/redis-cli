@@ -1,0 +1,5 @@
+set edit:completion:arg-completer[redys-cli] = {|@words|
+    var prior = $words[1..]
+    redys-cli __complete $@prior
+}
+set edit:completion:arg-completer[redis-agent-cli] = $edit:completion:arg-completer[redys-cli]

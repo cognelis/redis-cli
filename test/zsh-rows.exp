@@ -1,0 +1,26 @@
+# A wide terminal catches zsh packing short values into columns.
+log_user 0
+set timeout 8
+set stty_init "rows 50 columns 200"
+set cli [lindex $argv 0]
+spawn -noecho zsh -f
+send -- {PROMPT='probe> '; fpath=("$ROW_FUNCTIONS" $fpath); autoload -Uz compinit; compinit -i -D; bindkey '^I' list-choices; print ready-$ZSH_VERSION}
+send -- "\r"
+expect {
+    -re {ready-[0-9.]+\r\n} {}
+    timeout { exit 1 }
+}
+send -- "$cli --output \t"
+set rows {}
+expect {
+    -re {\r\nprobe> } { set rows $expect_out(buffer) }
+    timeout { puts stderr "No completion list for $cli"; exit 1 }
+}
+foreach name {auto json table} {
+    if {![regexp -line -- "^${name}( +-- .*|\[ \t\]*)\r?$" $rows]} {
+        puts stderr "Expected $name on its own line in $cli output: $rows"
+        exit 1
+    }
+}
+send -- "\003exit\r"
+expect eof

@@ -1,0 +1,7 @@
+function __redys_cli_complete
+    set -l words (commandline -opc)
+    command $words[1] __complete $words[2..-1] (commandline -ct | string collect --allow-empty)
+end
+for cmd in redys-cli redis-agent-cli
+    complete -c $cmd -f -a '(__redys_cli_complete)'
+end

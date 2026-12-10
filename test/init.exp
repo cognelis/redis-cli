@@ -1,0 +1,37 @@
+# Exercise the same terminal rendering, masking and key handling as a user.
+log_user 1
+set timeout 12
+proc wait_for {label} {
+    expect {
+        -ex $label { after 100 }
+        timeout { puts stderr "Timed out waiting for $label"; exit 1 }
+        eof { puts stderr "Exited before $label: [string map [list $::uri REDACTED] $expect_out(buffer)]"; exit 1 }
+    }
+}
+set uri $env(FIXTURE_URI)
+unset env(FIXTURE_URI)
+set stty_init "rows 36 columns 120"
+spawn -noecho {*}$argv
+wait_for "Profile 名称"
+send -- "interactive\r"
+wait_for "Completion language"
+send -- "\033\[B"
+after 70
+send -- "\r"
+wait_for "Redis 连接串"
+send -- "$uri\r"
+wait_for "此 profile 的访问权限"
+send -- "\r"
+wait_for "安装 Redis Agent Skill"
+if {$env(REDIS_CLI_CREDENTIAL_STORE) eq "keychain"} {
+    send -- "\033\[B"
+    after 70
+    send -- "\033\[B"
+    after 70
+}
+send -- "\r"
+wait_for "验证并保存此配置"
+send -- "\r"
+wait_for "verified"
+expect eof
+exit [lindex [wait] 3]

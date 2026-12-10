@@ -1,0 +1,13 @@
+{
+  "name": "redys-cli",
+  "owner": {
+    "name": "Cognelis"
+  },
+  "plugins": [
+    {
+      "name": "redys-cli",
+      "source": "./skills",
+      "description": "Bundled Redys CLI workflows for profiles, credentials, queries, and troubleshooting."
+    }
+  ]
+}
