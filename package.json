@@ -2,10 +2,18 @@
   "name": "@cognelis/redys-cli",
   "version": "1.1.1",
   "description": "Profile-aware Redis CLI for people and agents",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cognelis/redis-cli.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
   "type": "module",
   "bin": {
-    "redys-cli": "./bin/redys-cli.js",
-    "redis-agent-cli": "./bin/redys-cli.js"
+    "redys-cli": "bin/redys-cli.js",
+    "redis-agent-cli": "bin/redys-cli.js"
   },
   "engines": {
     "node": ">=22"

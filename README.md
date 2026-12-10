@@ -4,7 +4,14 @@
 
 Inspect standalone Redis keys, values, expiry and streams from a shell or script. The executable coexists with the official redis-cli and connects directly through ioredis. Requires Node.js 22+.
 
-## Install from a checkout
+## Install
+
+```sh
+npm install --global @cognelis/redys-cli
+redys-cli --version
+```
+
+To use a local checkout instead, run these commands from the repository root.
 
 ```sh
 npm ci

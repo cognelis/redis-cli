@@ -4,9 +4,14 @@
 
 在终端或脚本里检查 Redis 单机实例的键、值、过期时间和 Stream。命令入口为 `redys-cli`，可与官方 `redis-cli` 并存。运行需要 Node.js 22+，客户端通过 ioredis 直连 Redis。
 
-## 本地安装与快速开始
+## 安装与快速开始
 
-在项目目录运行：
+```sh
+npm install --global @cognelis/redys-cli
+redys-cli --version
+```
+
+从源码安装时，在项目根目录运行以下命令。
 
 ```sh
 npm ci
