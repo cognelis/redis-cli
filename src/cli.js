@@ -1,6 +1,7 @@
 import { inspect, parseArgs } from 'node:util';
 import { atomicWrite, configPath, selectConfigFile, effectiveStore, fail } from './storage.js';
 import { approve, init, login } from './onboarding.js';
+import { skillTargets } from './skill-targets.js';
 import { bundledSkill, skills } from './skills.js';
 import pkg from '../package.json' with { type: 'json' };
 import { booleanFlags, commandFlags, commands, help, scopedHelp, integer, valueFlags } from './commands.js';
@@ -81,7 +82,7 @@ export async function main(argv = process.argv.slice(2)) {
     maxPages: integer(options['max-pages'], 100, 1, 1000, 'max-pages'),
     next: cursor => def.build(args, { ...options, cursor }),
   } : undefined;
-  if (options['dry-run']) {
+  if (options['dry-run'] && command !== 'skills.install') {
     const database = db ?? (command === 'databases.list' ? 0 : 'connection default');
     data = { executed: false, request, database, requiredAccess: def.write ? 'read-write' : 'read-only' };
   } else if (command === 'completion') {
@@ -120,8 +121,11 @@ export async function main(argv = process.argv.slice(2)) {
     data = { version: pkg.version };
   } else if (command === 'skills.show') {
     data = await bundledSkill();
+  } else if (command === 'skills.targets') {
+    data = skillTargets();
   } else if (group === 'skills') {
-    data = await skills(command.slice(7), options.target);
+    if (options['dry-run']) command = 'skills.plan';
+    data = await skills(command.slice(7), options.target, options.dir);
   } else {
     try {
       const target = await connection(options.profile);

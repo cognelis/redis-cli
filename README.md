@@ -121,7 +121,25 @@ Run `npm test` with redis-server on PATH to exercise the CLI against an isolated
 
 ## Agent Skill
 
-Read the bundled agent instructions with `redys-cli skills show --output text`. Use `skills install` or `skills status` with `--target all|codex|claude`.
+The default installs to the shared `~/.agents/skills/` directory and Claude Code’s `~/.claude/skills/`. Both `all` and `both` select just these two destinations. Set `CLAUDE_CONFIG_DIR` to use its `skills/` subdirectory for Claude. The `skill` alias also works.
+
+```sh
+redys-cli skills targets
+redys-cli skills install --target agents --dry-run
+redys-cli skills install --target agents
+redys-cli skills install --target trae-cn
+redys-cli skills install --dir "$PWD/.agents/skills"
+redys-cli skills status --dir "$PWD/.agents/skills" --json
+```
+
+- `agents`, `codex`, `cursor`, `gemini`, `copilot`, `opencode`, `kimi` and `qwen` share a directory. Other local agents that read this directory can see the same files. `skills targets` lists names and resolved roots without probing for installed clients.
+- `claude`, `antigravity`, `trae`, `trae-cn`, `codebuddy`, `hermes`, `qoder` and `windsurf` use dedicated directories. Select them individually when needed to avoid duplicate discovery.
+- `--dir ROOT` writes only to `<skill-name>/` under that root. Relative paths work. Omit `--target` and pass the same root again to check or refresh it.
+- `skills install --dry-run` compares files without installing them. Its JSON command is `skills.plan`. Review differences before dropping `--dry-run`. Installation replaces edited managed files and preserves extra files. Reload the agent afterward. `current` means the files match the bundle.
+
+The bundle records its CLI version in `metadata.cli-version`. Older copies with a top-level `version` remain readable.
+
+Read the bundled agent instructions with `redys-cli skills show --output text`. Use `skills install` or `skills status` with `--target NAME`.
 
 The bundled Skill includes a [credential migration guide](skills/redys-cli/references/credentials.md). Use `skills status --target all` to inspect both agents. An explicit installation restores managed files, including local edits; additional files are preserved. If the old credential store is locked during cleanup, restore access and repeat the migration. Old credential references remain usable after upgrading.
 

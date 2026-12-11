@@ -1,6 +1,6 @@
 import { constants } from 'node:fs';
 import { lstat, open, readFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
+import { selectSkillRoots } from './skill-targets.js';
 import { dirname, join } from 'node:path';
 import pkg from '../package.json' with { type: 'json' };
 import { atomicWrite, fail } from './storage.js';
@@ -11,6 +11,9 @@ export const bundledSkill = () => readFile(new URL('SKILL.md', source), 'utf8');
 
 async function inspect(directory, relative, expected) {
   try {
+    for (const root of [dirname(dirname(directory)), dirname(directory)]) {
+      if (!(await lstat(root)).isDirectory()) return { status: 'unreadable' };
+    }
     let parent = directory;
     for (const part of ['', ...relative.split('/').slice(0, -1)]) {
       parent = join(parent, part);
@@ -25,20 +28,18 @@ async function inspect(directory, relative, expected) {
       if (stat.size > 1024 * 1024) return { status: 'different' };
       const content = await file.readFile();
       const header = content.toString('utf8', 0, 4096).split('\n---\n', 1)[0];
-      const version = relative === 'SKILL.md' && header.startsWith('---\n') ? /^version: (\S+)$/m.exec(header)?.[1] : undefined;
+      const version = relative === 'SKILL.md' && header.startsWith('---\n') ? /^(?:version|  cli-version): (\S+)$/m.exec(header)?.[1] : undefined;
       return { status: content.equals(expected) ? 'current' : 'different', version };
     } finally { await file.close(); }
   } catch (error) { return { status: error.code === 'ENOENT' ? 'missing' : 'unreadable' }; }
 }
 
-export async function skills(action, target = 'all') {
-  if (!['all', 'codex', 'claude'].includes(target)) fail('Expected --target all, codex or claude.');
-  const roots = { codex: join(homedir(), '.agents'), claude: process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude') };
+export async function skills(action, target, dir) {
+  const roots = selectSkillRoots(target, dir);
   const bundled = new Map(await Promise.all(managed.map(async name => [name, await readFile(new URL(name, source))])));
   const results = [];
-  for (const [agent, root] of Object.entries(roots)) {
-    if (target !== 'all' && target !== agent) continue;
-    const path = join(root, 'skills', 'redys-cli');
+  for (const {target: agent, path: root} of roots) {
+    const path = join(root, 'redys-cli');
     const result = { agent, target: agent, skill: 'redys-cli', path, directory: path, bundledVersion: pkg.version,
       installedVersion: null, missingFiles: [], changedFiles: [], unreadableFiles: [] };
     for (const [relative, expected] of bundled) {

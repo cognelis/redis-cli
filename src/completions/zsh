@@ -8,6 +8,7 @@ _redys-cli() {
   local line value description group output
 
   case "${words[CURRENT-1]}" in
+    --dir) _files -/; return ;;
     --out-file|--config-file) _files; return ;;
   esac
   if compset -P '--(out-file|config-file)='; then _files; return; fi

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.2.0 — 2026-12-11
+
+- List local Skill roots with `skills targets`. Use `skills install` or `skills status` with `--target agents`, a named client, or `--dir ROOT`. Preview installation with `--dry-run`. Existing `codex`, `claude` and default two-destination calls remain supported. `all` and `both` select only those two destinations. The bundled Skill now records the CLI version in `metadata.cli-version`. Older top-level `version` fields remain readable.
+
 ## 1.1.2 — 2026-12-10
 
 - Publish the tested npm tarball from GitHub Actions using Trusted Publishing with provenance, and attach the same tarball to the GitHub Release.

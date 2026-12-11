@@ -26,7 +26,7 @@ try {
   const markdown = run('skills', 'show');
   assert.match(markdown, /^---\n/);
   const frontmatter = markdown.split('\n---\n')[0];
-  assert.ok(frontmatter.split('\n').includes('version: ' + pack.version));
+  assert.ok(frontmatter.split('\n').includes('  cli-version: ' + pack.version));
   for (const tool of ['.codex-plugin', '.claude-plugin']) {
     assert.equal(JSON.parse(readFileSync(join(installed, 'skills', tool, 'plugin.json'))).version, pack.version);
   }

@@ -77,7 +77,7 @@ export async function init(name, options, timeout, meta) {
     ].join('\n'));
     const uri = await askUrl();
     access = await choose('此 profile 的访问权限', [['read-only', '只读'], ['read-write', '读写']], access);
-    const target = await choose('安装 Redis Agent Skill', [['all', 'Codex 和 Claude Code'], ['codex', '仅 Codex'], ['claude', '仅 Claude Code'], ['skip', '跳过']], 'all');
+    const target = await choose('安装 Redis Agent Skill', [['all', '共享目录和 Claude Code'], ['codex', '共享目录（Codex 等）'], ['claude', '仅 Claude Code'], ['skip', '跳过']], 'all');
     const display = displayTarget(uri);
     const { username, password: secret } = new URL(uri);
     const hasSecret = Boolean(username || secret);

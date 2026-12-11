@@ -508,3 +508,26 @@ test('the file backend refuses a linked credential directory and retains the sav
   assert.deepEqual(await readdir(outside),[]);
   assert.equal((await run(['profile','show','saved'])).data.credentials.connectionString,false);
 });
+
+test('Skill target aliases reuse shared files and custom installation is isolated', async t => {
+  const {dir, run} = await fixture(t);
+  const env = {HOME: dir, CLAUDE_CONFIG_DIR: join(dir, 'claude')};
+  const skills = (...args) => run(['skills', ...args], env);
+  const roots = (await skills('targets')).data;
+  assert.equal(roots.find(r => r.target === 'agents').path, join(dir, '.agents/skills'));
+  assert.equal(roots.find(r => r.target === 'claude').path, join(dir, 'claude/skills'));
+  assert.equal((await skills('status', '--target', 'both')).data.length, 2);
+  const custom = join(dir, 'custom root');
+  await run(['skills','install','--dir',custom,'--target','all'], env, 2);
+  assert.equal((await skills('install','--dir',custom,'--dry-run')).command, 'skills.plan');
+  await assert.rejects(readdir(custom), {code:'ENOENT'});
+  assert.equal((await skills('install','--dir',custom)).data[0].agent, 'custom');
+  assert.equal((await skills('status','--dir',custom)).data[0].status, 'current');
+  assert.equal((await skills('install','--target','cursor')).data[0].path, join(dir, '.agents/skills/redys-cli'));
+  assert.equal((await skills('install','--target','codex')).data[0].status, 'unchanged');
+  assert.equal((await skills('install','--target','trae-cn')).data[0].path, join(dir, '.trae-cn/skills/redys-cli'));
+  const link = join(dir, 'link');
+  await symlink(custom, link);
+  await run(['skills','install','--dir',link], env, 3);
+  assert.equal((await skills('status','--target','claude')).data[0].status, 'missing');
+});

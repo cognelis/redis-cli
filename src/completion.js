@@ -1,10 +1,11 @@
+import { skillTargetLabel, skillTargetNames } from './skill-targets.js';
 import { readFile } from 'node:fs/promises';
 import { commands, commandFlags, valueFlags } from './commands.js';
 import { loadConfig } from './config.js';
 import { fail, selectConfigFile } from './storage.js';
 
 const shells = ['zsh', 'bash', 'fish', 'powershell', 'elvish'];
-const enums = { output: ['auto', 'json', 'raw', 'table', 'text'], access: ['read-only', 'read-write'], target: ['all', 'codex', 'claude'] };
+const enums = { output: ['auto', 'json', 'raw', 'table', 'text'], access: ['read-only', 'read-write'], target: skillTargetNames };
 export function completionScript(shell) {
   if (!shells.includes(shell)) fail('Expected completion ' + shells.join('|') + '.');
   return readFile(new URL('./completions/' + shell, import.meta.url), 'utf8');
@@ -67,7 +68,7 @@ export async function suggestions(words, menu = false) {
     const value = equal ? equal[1] + token : token;
     if (!value.startsWith(partial)) return [];
     if (!menu) return [value];
-    const label = labels[context + '.' + token] ?? (kind === 'value' ? undefined : labels[token]);
+    const label = context === 'target' ? skillTargetLabel(token) : labels[context + '.' + token] ?? (kind === 'value' ? undefined : labels[token]);
     return [[value, label?.[chinese ? 1 : 0] ?? '', kind].join('\t')];
   });
 }
@@ -119,6 +120,8 @@ const labels = {
   "--cursor": ["Resume from a cursor", '从游标继续'],
   "--access": ["Set the access mode", '设置读写权限'],
   "--description": ["Describe the connection", '设置连接说明'],
+  "skills.targets": ["List Skill targets and directories", "列出 Skill 目标和目录"],
+  "--dir": ["Choose a skills root directory", "指定 Skill 根目录"],
   "--target": ["Select an agent", "选择 Agent"],
   "--url-env": ["Select a connection URL environment variable", '指定连接串环境变量'],
   "--disabled-tools": ["Disable operations", '禁用指定操作'],
@@ -160,7 +163,4 @@ const labels = {
   "output.raw": ["JSON payload", "JSON 数据"],
   "output.table": ["Table", "表格"],
   "output.text": ["Text", "文本"],
-  "target.all": ["Codex and Claude Code", "Codex 和 Claude Code"],
-  "target.codex": ["Codex only", "仅 Codex"],
-  "target.claude": ["Claude Code only", "仅 Claude Code"],
 };

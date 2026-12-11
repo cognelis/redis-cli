@@ -121,7 +121,25 @@ Bash 使用 `eval "$(redys-cli completion bash)"`，fish 使用 `redys-cli compl
 
 ## Agent Skill
 
-`redys-cli skills show --output text` 输出随包的 Agent Skill。`skills install` 和 `skills status` 支持 `--target all|codex|claude`。
+默认安装到共享目录 `~/.agents/skills/` 和 Claude Code 的 `~/.claude/skills/`。`all` 与 `both` 都只选这两处。设置 `CLAUDE_CONFIG_DIR` 后，Claude 副本改用该目录下的 `skills/`。`skill` 和 `skills` 两种命令写法都可用。
+
+```sh
+redys-cli skills targets
+redys-cli skills install --target agents --dry-run
+redys-cli skills install --target agents
+redys-cli skills install --target trae-cn
+redys-cli skills install --dir "$PWD/.agents/skills"
+redys-cli skills status --dir "$PWD/.agents/skills" --json
+```
+
+- `agents`、`codex`、`cursor`、`gemini`、`copilot`、`opencode`、`kimi` 和 `qwen` 等名称共用一个目录。其他读取该目录的本地 Agent 也能看到这些文件。`skills targets` 列出每个名称和解析后的根目录，不检测客户端是否已安装。
+- `claude`、`antigravity`、`trae`、`trae-cn`、`codebuddy`、`hermes`、`qoder`、`windsurf` 各用专属目录。按需指定，避免在同一客户端中重复加载。
+- `--dir ROOT` 只写指定根目录下的 `<Skill 名>/`，可以使用相对路径。不要同时传 `--target`。检查或更新自定义目录时需再次指定该路径。
+- `skills install --dry-run` 只比较文件，JSON 命令名为 `skills.plan`。确认差异后，去掉 `--dry-run` 执行安装。安装会替换有改动的托管文件，保留额外文件。`current` 只说明内容匹配，更新后请重新加载 Agent。
+
+随包版本写在 `metadata.cli-version` 中，旧副本的顶层 `version` 仍可读取。
+
+`redys-cli skills show --output text` 输出随包的 Agent Skill。`skills install` 和 `skills status` 支持 `--target NAME`。
 
 随包 Skill 附有[凭据迁移与失败恢复](skills/redys-cli/references/credentials.md)。先用 `skills status --target all` 检查两个 Agent 的安装；显式安装会恢复托管文件（包括本地改过的文件），保留额外添加的文件。若旧后端在清理时不可用，恢复访问后重试迁移。升级后原有的凭据引用仍然有效。
 

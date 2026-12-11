@@ -1,6 +1,6 @@
 {
   "name": "redys-cli",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "Bundled Redys CLI workflows for profiles, credentials, queries, and troubleshooting.",
   "skills": "./",
   "interface": {
