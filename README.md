@@ -168,3 +168,7 @@ With no selected target, the CLI exits 3. For a local server, save `redis://loca
 Every command supports `--out-file PATH`: the CLI creates missing parent directories, atomically replaces the file on success, and leaves stdout empty. Completion and Skill exports contain shell code and Markdown. Run `npm run test:package` to check an installed tarball.
 
 For scripts, use `--raw` for the JSON payload or `--output json` for the envelope. `auth status` reports the configured credential source. `config use NAME` selects a profile. Both `skills show` and `skill show` print Markdown.
+
+## License
+
+The project's original code and documentation are available under the [MIT License](LICENSE). Upstream code and third-party components retain their original licenses and copyright notices.

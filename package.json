@@ -1,6 +1,7 @@
 {
   "name": "@cognelis/redys-cli",
-  "version": "1.2.0",
+  "version": "1.2.1",
+  "license": "MIT",
   "description": "Profile-aware Redis CLI for people and agents",
   "repository": {
     "type": "git",
@@ -22,6 +23,7 @@
     "bin",
     "src",
     "skills",
+    "LICENSE",
     "README.zh-CN.md",
     "CHANGELOG.md"
   ],

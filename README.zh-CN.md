@@ -168,3 +168,7 @@ Tab 补全配置见[Shell 自动补全](#shell-自动补全)。
 所有命令支持 `--out-file PATH`。成功时自动创建父目录、原子替换文件，stdout 为空。补全文件和 Skill 分别保存为 Shell 脚本和 Markdown。用 `npm run test:package` 验证安装包。
 
 脚本使用 `--raw` 读取 JSON 数据，或用 `--output json` 保留元数据。`auth status` 查看凭据来源，`config use NAME` 切换 profile。`skills show` 和 `skill show` 都直接输出 Markdown。
+
+## 许可证
+
+本项目的原创代码和文档采用 [MIT 许可证](LICENSE)。上游代码及第三方组件保留各自原有的许可和版权声明。

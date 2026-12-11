@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.2.1 — 2026-12-11
+
+### Changed
+
+- Add the MIT license to the repository, npm package, plugins and bundled Skill. Dependencies retain their original licenses.
+
 ## 1.2.0 — 2026-12-11
 
 - List local Skill roots with `skills targets`. Use `skills install` or `skills status` with `--target agents`, a named client, or `--dir ROOT`. Preview installation with `--dry-run`. Existing `codex`, `claude` and default two-destination calls remain supported. `all` and `both` select only those two destinations. The bundled Skill now records the CLI version in `metadata.cli-version`. Older top-level `version` fields remain readable.
