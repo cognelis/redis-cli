@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.2.2 — 2026-12-15
+
+### Fixed
+
+- Reject exports to the active configuration file before changing any settings.
+- Honor explicit table and text formats for file output. For JSON files, use the default or `--output json`.
+
 ## 1.2.1 — 2026-12-11
 
 ### Changed

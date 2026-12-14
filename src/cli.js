@@ -1,3 +1,6 @@
+import { Console } from 'node:console';
+import { Writable } from 'node:stream';
+import { conflictsWithConfig } from './output-path.js';
 import { inspect, parseArgs } from 'node:util';
 import { atomicWrite, configPath, selectConfigFile, effectiveStore, fail } from './storage.js';
 import { approve, init, login } from './onboarding.js';
@@ -52,6 +55,9 @@ export async function main(argv = process.argv.slice(2)) {
   }
   if (options.v) { options.version = true; delete options.v; }
   if (options['out-file'] !== undefined && !options['out-file'].trim()) fail('Expected a file path.');
+  if (options['out-file'] && conflictsWithConfig(options['out-file'], configPath)) {
+    fail('Output must not overwrite the Redis configuration file.');
+  }
   if (args[0] === 'help') { args.shift(); options.help = true; }
   if (args[0] === 'skill') args[0] = 'skills';
   if (options.version && args.length) fail('--version does not take a command.');
@@ -161,25 +167,40 @@ export async function main(argv = process.argv.slice(2)) {
     }
   }
   const literal = command === 'skills.show' || command === 'completion';
-  const json = JSON.stringify(options.raw ? data : { schemaVersion: '1', command, data, meta });
-  if (options['out-file'] !== undefined) {
-    await atomicWrite(options['out-file'], literal ? data : json + '\n');
-  } else if (literal) process.stdout.write(data);
-  else if (format === 'json') console.log(json);
-  else if (format === 'table' && (command === 'config.show' || command === 'profile.list')) {
+  const file = options['out-file'];
+  if (file && !options.raw && (!options.output || options.output === 'auto')) format = 'json';
+  if (literal) {
+    if (file) await atomicWrite(file, data);
+    else process.stdout.write(data);
+  } else if (format === 'json') {
+    const json = JSON.stringify(options.raw ? data : { schemaVersion: '1', command, data, meta });
+    if (file) await atomicWrite(file, json + '\n');
+    else console.log(json);
+  } else if (file) {
+    let text = '';
+    const stdout = new Writable({ write(chunk, encoding, done) { text += chunk.toString(); done(); } });
+    render(new Console({ stdout, colorMode: false }), data);
+    await atomicWrite(file, text);
+  } else {
+    render(console, data);
+  }
+  if (options.raw || format !== 'json') {
+    for (const warning of meta.warnings ?? []) console.error('warning: ' + warning);
+  }
+}
+
+function render(printer, data) {
+  if (format === 'table' && (command === 'config.show' || command === 'profile.list')) {
     const { profiles, ...settings } = data;
-    for (const [key, value] of Object.entries(settings)) console.log(`${key}: ${value ?? '—'}`);
-    console.log(`profiles: ${profiles.length}`);
-    if (profiles.length) console.table(profiles.map(p => ({
+    for (const [key, value] of Object.entries(settings)) printer.log(`${key}: ${value ?? '—'}`);
+    printer.log(`profiles: ${profiles.length}`);
+    if (profiles.length) printer.table(profiles.map(p => ({
       name: p.name, access: p.access, target: p.target ?? (p.urlEnv ? '$' + p.urlEnv : '—'),
       credentialSource: p.credentialSource ?? '—',
     })));
   }
-  else if (format === 'table') console.table(data && typeof data === 'object' ? data : [data]);
-  else console.log(inspect(data, { depth: null, maxArrayLength: null, maxStringLength: null, colors: false }));
-  if (options.raw || format !== 'json' && !options['out-file']) {
-    for (const warning of meta.warnings ?? []) console.error('warning: ' + warning);
-  }
+  else if (format === 'table') printer.table(data && typeof data === 'object' ? data : [data]);
+  else printer.log(inspect(data, { depth: null, maxArrayLength: null, maxStringLength: null, colors: false }));
 }
 
 export function reportError(err) {

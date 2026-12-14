@@ -531,3 +531,22 @@ test('Skill target aliases reuse shared files and custom installation is isolate
   await run(['skills','install','--dir',link], env, 3);
   assert.equal((await skills('status','--target','claude')).data[0].status, 'missing');
 });
+
+test('explicit file formats match piped output and config remains protected', async t => {
+  const { dir, run } = await fixture(t);
+  const config = join(dir, '.profiles.json');
+  await run(['profile', 'add', 'demo']);
+  const initial = await readFile(config, 'utf8');
+  await run(['config', 'set', 'language', 'zh', '--out-file', config], {}, 2);
+  assert.equal(await readFile(config, 'utf8'), initial);
+  const alias = join(dir, 'alias');
+  await symlink(config, alias);
+  await run(['--version', '--out-file', alias], {}, 2);
+  for (const format of ['table', 'text', 'raw', 'auto', 'json']) {
+    const file = join(dir, format);
+    const args = ['profile', 'list', '--output', format];
+    const result = await exec(process.execPath, [bin, ...args], {env:{ REDIS_CLI_CONFIG_DIR: dir }});
+    assert.equal(await run([...args, '--out-file', file]), null);
+    assert.equal(await readFile(file, 'utf8'), result.stdout);
+  }
+});
