@@ -1,6 +1,6 @@
 import { Console } from 'node:console';
 import { Writable } from 'node:stream';
-import { conflictsWithConfig } from './output-path.js';
+import { checkOutputPath } from './output-path.js';
 import { inspect, parseArgs } from 'node:util';
 import { atomicWrite, configPath, selectConfigFile, effectiveStore, fail } from './storage.js';
 import { approve, init, login } from './onboarding.js';
@@ -55,9 +55,7 @@ export async function main(argv = process.argv.slice(2)) {
   }
   if (options.v) { options.version = true; delete options.v; }
   if (options['out-file'] !== undefined && !options['out-file'].trim()) fail('Expected a file path.');
-  if (options['out-file'] && conflictsWithConfig(options['out-file'], configPath)) {
-    fail('Output must not overwrite the Redis configuration file.');
-  }
+  if (options['out-file']) checkOutputPath(options['out-file'], configPath);
   if (args[0] === 'help') { args.shift(); options.help = true; }
   if (args[0] === 'skill') args[0] = 'skills';
   if (options.version && args.length) fail('--version does not take a command.');

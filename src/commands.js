@@ -95,7 +95,7 @@ export function scopedHelp(words) {
 export const help = [
   'Usage: redys-cli [--config-file PATH] [--profile NAME] [--db N] [--output auto|json|raw|table|text] [--raw] COMMAND',
   ...Object.entries(commands).map(([name, def]) => '  ' + usage(name, def)),
-  'Use help COMMAND for options. Preview Redis requests offline with --dry-run; save results with --out-file PATH.',
+  'Use help COMMAND for options. Preview Redis requests offline with --dry-run; save results to a regular file with --out-file PATH.',
   'Run init for interactive setup. For scripts, use profile add NAME then --profile NAME auth login --uri-stdin.',
   'Use --db N to select a logical database for this request. By default the URL database is used, or 0.',
   'SCAN returns one page. Use --all for every page or continue with --cursor until nextCursor is null.',

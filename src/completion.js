@@ -109,7 +109,7 @@ const labels = {
   "--db": ["Select a logical database", '选择逻辑数据库'],
   "--raw": ["Print only the JSON payload", "只输出 JSON 数据"],
   "--dry-run": ["Preview without executing", "预览而不执行"],
-  "--out-file": ["Save output to a file", "保存输出到文件"],
+  "--out-file": ["Save output to a regular file", "保存输出到普通文件"],
   "--output": ["Select the output format", "选择输出格式"],
   "--yes": ["Confirm the operation", '确认操作'],
   "--ttl": ["Set the lifetime in seconds", '设置有效期（秒）'],

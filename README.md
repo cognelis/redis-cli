@@ -147,7 +147,7 @@ To install the Skill as a plugin from this checkout, run `codex plugin marketpla
 
 ## Offline preview and file output
 
-Keep `--out-file` separate from the active configuration. An explicit `--output table` or `--output text` now writes readable output to files. Use `--output json` for scripts. Automatic file output still uses JSON.
+Use `--out-file` with a regular file outside managed credential storage. Keep it separate from the configuration and its lock. An explicit `--output table` or `--output text` now writes readable output to files. Use `--output json` for scripts. Automatic file output still uses JSON.
 
 A scan saves one page including its continuation cursor. Use the same database for the next page, or add `--all` to traverse every page. The default ceiling is 100 pages; set `--max-pages N` to change it. If the cursor is still open at `--max-pages`, the command exits 5 (`page_limit`), emits no partial scan and preserves the previous output file.
 

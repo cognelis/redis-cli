@@ -537,8 +537,14 @@ test('explicit file formats match piped output and config remains protected', as
   const config = join(dir, '.profiles.json');
   await run(['profile', 'add', 'demo']);
   const initial = await readFile(config, 'utf8');
-  await run(['config', 'set', 'language', 'zh', '--out-file', config], {}, 2);
-  assert.equal(await readFile(config, 'utf8'), initial);
+  const nested = join(dir, 'nested');
+  await mkdir(nested);
+  const link = join(nested, 'link');
+  await symlink(nested, link);
+  for (const target of [config, config + '.lock', join(dir, 'credentials', 'report'), dir, link + '/../.profiles.json.lock']) {
+    await run(['config', 'set', 'language', 'zh', '--out-file', target], {}, 2);
+    assert.equal(await readFile(config, 'utf8'), initial);
+  }
   const alias = join(dir, 'alias');
   await symlink(config, alias);
   await run(['--version', '--out-file', alias], {}, 2);

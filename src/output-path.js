@@ -1,17 +1,32 @@
-import { realpathSync } from 'node:fs';
-import { basename, dirname, resolve } from 'node:path';
+import { realpathSync, statSync } from 'node:fs';
+import { basename, dirname, resolve, sep } from 'node:path';
+import { fail } from './storage.js';
 
 // Resolve the existing prefix even for a config about to be created.
 function location(path) {
-  const absolute = resolve(path);
-  try { return realpathSync.native(absolute); }
+  // Bun collapses '..' before following symlinks. Resolve the parent first.
+  if (path.split(sep).includes('..')) path = resolve(location(dirname(path)), basename(path));
+  try { return realpathSync.native(path); }
   catch (error) {
-    const parent = dirname(absolute);
-    if (error.code !== 'ENOENT' || parent === absolute) return absolute;
-    return resolve(location(parent), basename(absolute));
+    const parent = dirname(path);
+    if (error.code !== 'ENOENT' || parent === path) return resolve(path);
+    return resolve(location(parent), basename(path));
   }
 }
 
-export function conflictsWithConfig(output, config) {
-  return resolve(output) === resolve(config) || location(output) === location(config);
+export function checkOutputPath(output, config) {
+  let regular;
+  try { regular = statSync(output).isFile(); }
+  catch (error) { regular = error.code === 'ENOENT'; }
+  if (!regular || output.endsWith(sep)) {
+    fail('Expected a regular output file.');
+  }
+  const dest = location(output);
+  for (const path of [config, config + '.lock', resolve(dirname(config), 'credentials')]) {
+    const reserved = location(path);
+    if (resolve(output) === resolve(path) || dest === reserved ||
+        dest.startsWith(reserved + sep) || reserved.startsWith(dest + sep)) {
+      fail('Output must not overwrite configuration, locks or managed credentials.');
+    }
+  }
 }

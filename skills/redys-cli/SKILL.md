@@ -3,7 +3,7 @@ name: redys-cli
 description: Use redys-cli to connect to Redis, select a logical database, find keys, read typed values, export scan results, and preview authorized writes.
 license: MIT
 metadata:
-  cli-version: 1.2.2
+  cli-version: 1.2.3
 ---
 
 # Query Redis with redys-cli
@@ -66,7 +66,7 @@ redys-cli --profile staging --db 3 string set order:42:state ready --ttl 60 --dr
 
 After verifying the key, value, TTL and user authorization, remove `--dry-run`. The write requires a writable profile and follows its command restrictions and confirmation rules. `string set` overwrites the value and clears an existing expiry if `--ttl` is omitted. To delete one key, use `keys delete KEY --yes`. If a write times out, read the result before retrying. Repeating `stream add` can append a duplicate message.
 
-Keep `--out-file` separate from the active configuration. An explicit `--output table` or `--output text` now writes readable output to files. Use `--output json` for scripts. Automatic file output still uses JSON.
+Use `--out-file` with a regular file outside managed credential storage. Keep it separate from the configuration and its lock. An explicit `--output table` or `--output text` now writes readable output to files. Use `--output json` for scripts. Automatic file output still uses JSON.
 
 ## Troubleshoot and maintain the CLI
 

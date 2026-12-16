@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.2.3 — 2026-12-16
+
+### Fixed
+
+- Check export destinations before running commands. Reject directories, special files and paths that conflict with configuration, locks or managed credentials. For pipes, redirect standard output instead of passing a FIFO as an output file.
+
 ## 1.2.2 — 2026-12-15
 
 ### Fixed

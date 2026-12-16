@@ -1,6 +1,6 @@
 {
   "name": "redys-cli",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "license": "MIT",
   "description": "Bundled Redys CLI workflows for profiles, credentials, queries, and troubleshooting.",
   "skills": "./"

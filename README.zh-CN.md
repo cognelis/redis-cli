@@ -147,7 +147,7 @@ redys-cli skills status --dir "$PWD/.agents/skills" --json
 
 ## 离线预览与文件导出
 
-导出路径不能覆盖当前配置。显式指定 `--output table` 或 `--output text` 时，文件会按对应的可读格式写入。依赖 JSON 的脚本请使用 `--output json` 或保留默认格式。
+请为 `--out-file` 指定普通文件，避开配置、配置锁和托管凭据目录。显式指定 `--output table` 或 `--output text` 时，文件会按对应的可读格式写入。依赖 JSON 的脚本请使用 `--output json` 或保留默认格式。
 
 扫描默认保存一页。继续时使用同一数据库和返回的游标。加 `--all` 可遍历全部分页，默认上限 100 页，可用 `--max-pages N` 修改。达到 `--max-pages` 时若仍有后续游标，命令退出 5（`page_limit`），不输出部分扫描结果，并保留原文件。
 
