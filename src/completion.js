@@ -1,11 +1,11 @@
 import { skillTargetLabel, skillTargetNames } from './skill-targets.js';
 import { readFile } from 'node:fs/promises';
-import { commands, commandFlags, valueFlags } from './commands.js';
+import { commands, commandFlags, keyTypes, valueFlags } from './commands.js';
 import { loadConfig } from './config.js';
 import { fail, selectConfigFile } from './storage.js';
 
 const shells = ['zsh', 'bash', 'fish', 'powershell', 'elvish'];
-const enums = { output: ['auto', 'json', 'raw', 'table', 'text'], access: ['read-only', 'read-write'], target: skillTargetNames };
+const enums = { type: keyTypes, output: ['auto', 'json', 'raw', 'table', 'text'], access: ['read-only', 'read-write'], target: skillTargetNames };
 export function completionScript(shell) {
   if (!shells.includes(shell)) fail('Expected completion ' + shells.join('|') + '.');
   return readFile(new URL('./completions/' + shell, import.meta.url), 'utf8');
@@ -88,6 +88,8 @@ const labels = {
   "type": ["Show the key type", '查看键类型'],
   "ttl": ["Show the remaining lifetime", '查看剩余有效期'],
   "delete": ["Delete a key", '删除键'],
+  "mget": ["Read multiple strings in key order", "按键顺序批量读取字符串"],
+  "--type": ["Filter keys by Redis type", "按 Redis 数据类型筛选键"],
   "get": ["Read a value", '读取值'],
   "string.set": ["Set a string value", '设置字符串'],
   "range": ["Read a range", '读取一段数据'],

@@ -8,12 +8,20 @@ export function integer(raw, fallback, min, max, name) {
   return Number(value);
 }
 
+export const keyTypes = ['string', 'list', 'set', 'zset', 'hash', 'stream', 'vectorset'];
+
 const count = o => integer(o.count, 50, 1, 1000, 'count');
 
 function scan(command, args, o) {
   const cursor = o.cursor ?? '0';
   if (!/^\d{1,20}$/.test(cursor) || BigInt(cursor) > 18446744073709551615n) fail('Invalid scan cursor.');
-  return [command, ...args, cursor, 'MATCH', o.pattern ?? '*', 'COUNT', count(o)];
+  const request = [command, ...args, cursor, 'MATCH', o.pattern ?? '*', 'COUNT', count(o)];
+  if (o.type !== undefined) {
+    const type = o.type.toLowerCase();
+    if (!keyTypes.includes(type)) fail('Expected --type ' + keyTypes.join('|') + '.');
+    request.push('TYPE', type);
+  }
+  return request;
 }
 
 function range(command, args, o) {
@@ -24,11 +32,12 @@ function range(command, args, o) {
 // Each entry defines the accepted arguments as well as the generated help.
 export const commands = {
   'databases.list': { args: '', build: () => ['CONFIG', 'GET', 'databases'] },
-  'keys.scan':     { args: '', flags: 'cursor pattern count', build: (a, o) => scan('SCAN', a, o), scan: true },
+  'keys.scan':     { args: '', flags: 'cursor pattern count type', build: (a, o) => scan('SCAN', a, o), scan: true },
   'keys.type':     { args: 'KEY', redis: 'TYPE' },
   'keys.ttl':      { args: 'KEY', redis: 'TTL' },
   'keys.delete':   { args: 'KEY', redis: 'DEL', write: true, flags: 'yes' },
   'string.get':    { args: 'KEY', redis: 'GET' },
+  'string.mget':   { args: 'KEY...', redis: 'MGET', maxArgs: 1000, policyAlias: 'string.get' },
   'string.set':    { args: 'KEY VALUE', write: true, flags: 'ttl',
     build: (a, o) => o.ttl === undefined ? ['SET', ...a] : ['SET', ...a, 'EX', integer(o.ttl, 0, 1, 2147483647, 'ttl')] },
   'hash.get':      { args: 'KEY FIELD', redis: 'HGET' },
@@ -73,7 +82,7 @@ export function commandFlags(name) {
   return flags;
 }
 
-export const valueFlags = ['config-file', 'timeout', 'timeout-seconds', 'max-pages', 'out-file', 'db', 'profile', 'output', 'url-env', 'access', 'ttl', 'offset', 'count', 'cursor', 'pattern', 'start', 'description', 'target', 'dir', 'disabled-tools', 'confirmation-required-tools'];
+export const valueFlags = ['config-file', 'timeout', 'timeout-seconds', 'max-pages', 'out-file', 'db', 'profile', 'output', 'url-env', 'access', 'ttl', 'offset', 'count', 'cursor', 'pattern', 'type', 'start', 'description', 'target', 'dir', 'disabled-tools', 'confirmation-required-tools'];
 export const booleanFlags = ['check', 'json', 'no-update-check', 'all', 'raw', 'dry-run', 'yes', 'migrate', 'uri-stdin', 'no-verify'];
 
 export function usage(name, def) {
@@ -99,5 +108,6 @@ export const help = [
   'Run init for interactive setup. For scripts, use profile add NAME then --profile NAME auth login --uri-stdin.',
   'Use --db N to select a logical database for this request. By default the URL database is used, or 0.',
   'SCAN returns one page. Use --all for every page or continue with --cursor until nextCursor is null.',
+  'Use keys scan --type ' + keyTypes.join('|') + ' on Redis 6+. string mget reads 1–1000 keys in order.',
   'Use -- before positional arguments beginning with a dash.',
 ].join('\n');

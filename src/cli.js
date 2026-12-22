@@ -71,7 +71,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (!Object.hasOwn(commands, command)) fail('Unknown command. See --help.');
   const def = commands[command];
   const arity = def.args ? def.args.split(' ').length : 0;
-  if (args.length > arity || (args.length < arity && !def.args.startsWith('['))) fail('Expected: ' + command.replace('.', ' ') + ' ' + def.args);
+  if (args.length > (def.maxArgs ?? arity) || (args.length < arity && !def.args.startsWith('['))) fail('Expected: ' + command.replace('.', ' ') + ' ' + def.args);
   const allowed = commandFlags(command);
   if (Object.keys(options).some(k => !allowed.includes(k))) fail('Unsupported option for this command.');
   const meta = {};
@@ -138,6 +138,7 @@ export async function main(argv = process.argv.slice(2)) {
       if (options.profile && process.env.REDIS_URL) meta.warnings = ['Explicit --profile takes precedence over REDIS_URL.'];
       const category = command === 'keys.delete' ? 'delete' : def.write ? 'write' : 'read';
       const matches = new Set(['redis', command, category, ...(def.write ? ['write'] : [])]);
+      if (def.policyAlias) matches.add(def.policyAlias);
       if (target.policy.disabledTools?.some(entry => matches.has(entry))) fail('This command is disabled for this connection.', 'access_denied', 3);
       if (def.write && target.access !== 'read-write') fail('This command requires read-write access.', 'read_only', 3);
       if (command === 'keys.delete' && !options.yes) fail('Deleting a key requires --yes.');

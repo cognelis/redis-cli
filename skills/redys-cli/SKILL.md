@@ -3,7 +3,7 @@ name: redys-cli
 description: Use redys-cli to connect to Redis, select a logical database, find keys, read typed values, export scan results, and preview authorized writes.
 license: MIT
 metadata:
-  cli-version: 1.3.0
+  cli-version: 1.4.0
 ---
 
 # Query Redis with redys-cli
@@ -48,6 +48,8 @@ TTL is in seconds. A TTL of `-1` means the key has no expiry, and `-2` means it 
 | `stream` | `stream range KEY --count 20` | Each entry has a message ID and field/value pairs. Use `--start ID` to specify the start of the range. |
 
 ## Page through a scan or export the results
+
+Use `redys-cli keys scan --pattern 'order:*' --type hash --all` on Redis 6+ to filter every page on the server. Keep the same type when resuming a cursor. Use `redys-cli string mget order:1 order:2 --json` to read 1–1000 strings in one request. Results follow the input order, including duplicate keys. A missing or non-string key returns `null`. Restrictions on `string.get` also apply to `string.mget`.
 
 `keys scan`, `hash scan`, and `set scan` return one page by default. Redis treats `--count` as a hint. Even after an empty page, pass each non-null `data.nextCursor` unchanged to `--cursor`. Keep the profile, database, key, and pattern the same until `nextCursor` is `null`. SCAN may return duplicates. Concurrent changes prevent it from providing a snapshot.
 

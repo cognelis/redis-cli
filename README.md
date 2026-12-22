@@ -78,6 +78,8 @@ redys-cli --db 2 string get order:123
 | Streams | `stream range KEY --count 10`, `stream add KEY FIELD VALUE` |
 | Delete one key | `keys delete KEY --yes` |
 
+Use `redys-cli keys scan --pattern 'order:*' --type hash --all` on Redis 6+ to filter every page on the server. Keep the same type when resuming a cursor. Use `redys-cli string mget order:1 order:2 --json` to read 1–1000 strings in one request. Results follow the input order, including duplicate keys. A missing or non-string key returns `null`. Restrictions on `string.get` also apply to `string.mget`.
+
 Scans return one page. Pass each non-null `data.nextCursor` to `--cursor`, even after empty pages. SCAN can return duplicates and COUNT is a hint. HSCAN returns alternating fields and values. ZRANGE returns alternating members and scores. Continue a stream range with `--start '(LAST-ID'` on Redis 6.2+. The default count is 50 and the accepted range is 1–1000.
 
 String set overwrites the value and clears its existing expiry unless you pass `--ttl`. Verify writes after timeouts before retrying. Use `--` before positional arguments that begin with a dash.

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.4.0 — 2026-12-22
+
+### Added
+
+- Use `keys scan --type` to apply a server-side type filter on each page with Redis 6 or later.
+- Read up to 1,000 strings in one ordered `string mget` request. Existing `string.get` access rules also cover bulk reads.
+
 ## 1.3.0 — 2026-12-22
 
 ### Added

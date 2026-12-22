@@ -83,6 +83,8 @@ test('offline commands and validation run before opening a connection', async t 
   const skill = await exec(process.execPath, [bin, 'skills', 'show', '--output', 'json'], { env: { REDIS_CLI_CONFIG_DIR: dir } });
   assert.match(skill.stdout, /^---\n/);
   for (const args of [
+    ['keys', 'scan', '--type', 'typo'], ['hash', 'scan', 'h', '--type', 'string'],
+    ['string', 'mget'], ['string', 'mget', ...Array(1001).fill('x')],
     ['keys', 'scan', '--cursor', '18446744073709551616'], ['keys', 'scan', '--count', '0'],
     ['--db', '-1', 'keys', 'scan'], ['keys', 'scan', '--db', '1.5'], ['version', '--db', '0'],
     ['list', 'range', 'k', '--count', '1001'], ['string', 'set', 'k', 'v', '--ttl', '0'],
@@ -98,6 +100,7 @@ test('completion follows command flags and suggests saved profile names offline'
   const complete = async (...args) => (await exec(process.execPath, [bin, '__complete', ...args], { env })).stdout.trimEnd();
   assert.equal(await complete('--db', '1', 'keys', 'sc'), 'scan');
   assert.equal(await complete('keys', 'scan', '--cu'), '--cursor');
+  assert.equal(await complete('keys', 'scan', '--type', 'ha'), 'hash');
   assert.equal(await complete('databases', 'list', '--db'), '');
   assert.equal(await complete('keys', 'scan', '--count=10', '--cou'), '');
   assert.equal(await complete('keys', 'scan', '--', '--cur'), '');
@@ -195,6 +198,14 @@ test('real standalone Redis: ACL, database selection, reads, writes and cursor t
     assert.deepEqual(await call('zset', 'range', 'z'), ['v', '2']);
     const id = await call('stream', 'add', 'stream', 'field', 'value');
     assert.deepEqual(await call('stream', 'range', 'stream'), [[id, ['field', 'value']]]);
+    const batch = ['string', 'mget', 'k', 'missing', 'h', 'k', 'bytes'];
+    assert.deepEqual(await call(...batch), ['你好', null, null, '你好', { base64: '/wA=' }]);
+    await run(batch, { ...env, REDIS_CLI_DISABLED_TOOLS: 'string.get' }, 3);
+    await run(batch, { ...env, REDIS_CLI_CONFIRMATION_REQUIRED_TOOLS: 'string.get' }, 2);
+    assert.deepEqual((await call('keys', 'scan', '--type', 'HASH', '--count', '1', '--all')).items, ['h']);
+    assert.deepEqual((await call('keys', 'scan', '--pattern', 'k*', '--type', 'hash', '--all')).items, []);
+    const scan = await call('keys', 'scan', '--type', 'stream', '--cursor', '2', '--dry-run');
+    assert.deepEqual(scan.request, ['SCAN', '2', 'MATCH', '*', 'COUNT', 50, 'TYPE', 'stream']);
     const keys = new Set();
     let cursor = '0';
     do {

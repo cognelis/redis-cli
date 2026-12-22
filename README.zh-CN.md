@@ -78,6 +78,8 @@ redys-cli --db 2 string get order:123
 | Stream | `stream range KEY --count 10`、`stream add KEY FIELD VALUE` |
 | 删除单个键 | `keys delete KEY --yes` |
 
+Redis 6 及以上可用 `redys-cli keys scan --pattern 'order:*' --type hash --all` 在服务端按类型筛选每一页。续扫时保持类型不变。用 `redys-cli string mget order:1 order:2 --json` 一次读取 1–1000 个字符串。结果保留输入顺序和重复键，缺失或非字符串的键返回 `null`。`string.get` 的限制对 `string.mget` 同样生效。
+
 `scan` 每次返回一页。即使 `items` 为空，也要继续传入 `data.nextCursor`，直到它为 `null`。COUNT 是 Redis 的扫描提示，可能返回重复项或超过指定数量。Hash 扫描和 ZSet 范围分别以交替的字段/值、成员/分数返回。Stream 可用 `--start '(上页末尾ID'` 排除上一页最后一条（Redis 6.2+）。读取条数默认 50，`--count` 可设为 1–1000。
 
 `string set` 遵循 Redis SET 语义，会覆盖旧值，省略 `--ttl` 会清除旧过期时间。写入超时后请先读取确认结果。可用 `--` 分隔以短横线开头的位置参数。
