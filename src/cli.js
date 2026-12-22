@@ -129,7 +129,8 @@ export async function main(argv = process.argv.slice(2)) {
     data = skillTargets();
   } else if (group === 'skills') {
     if (options['dry-run']) command = 'skills.plan';
-    data = await skills(command.slice(7), options.target, options.dir);
+    data = await skills(command.slice(7), options.target, options.dir, options['out-file']);
+    if (options.check && data.some(row => row.status !== 'current')) process.exitCode = 1;
   } else {
     try {
       const target = await connection(options.profile);

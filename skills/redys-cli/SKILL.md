@@ -3,12 +3,14 @@ name: redys-cli
 description: Use redys-cli to connect to Redis, select a logical database, find keys, read typed values, export scan results, and preview authorized writes.
 license: MIT
 metadata:
-  cli-version: 1.2.3
+  cli-version: 1.3.0
 ---
 
 # Query Redis with redys-cli
 
 Run `redys-cli skills targets` for local installation roots. Use `skills install --target agents` for the shared directory, `--target claude` for Claude Code, or `--dir ROOT` for a project or custom skills root. Do not combine `--dir` with `--target`. Preview changes with `skills install --dry-run` using the same selection. Check `skills status` before replacing local edits. The default (`all` or `both`) keeps the Codex and Claude destinations.
+
+For CI, run `redys-cli skills status --check --dir ROOT --json` with the same root used for installation. Exit 0 means every selected Skill is current. Exit 1 with a status report means at least one is missing, different or unreadable. Review the file lists before reinstalling. Save reports outside managed files, including during a dry run.
 
 ## Choose the instance and logical database
 

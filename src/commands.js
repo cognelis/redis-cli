@@ -56,7 +56,7 @@ export const commands = {
   'profile.list':  { args: '' },
   'skills.targets': { args: '' },
   'skills.install': { args: '', flags: 'target dir dry-run' },
-  'skills.status': { args: '', flags: 'target dir' },
+  'skills.status': { args: '', flags: 'target dir check' },
   'skills.show':   { args: '' },
   'completion':    { args: 'SHELL' },
   'version':       { args: '' },
@@ -74,11 +74,11 @@ export function commandFlags(name) {
 }
 
 export const valueFlags = ['config-file', 'timeout', 'timeout-seconds', 'max-pages', 'out-file', 'db', 'profile', 'output', 'url-env', 'access', 'ttl', 'offset', 'count', 'cursor', 'pattern', 'start', 'description', 'target', 'dir', 'disabled-tools', 'confirmation-required-tools'];
-export const booleanFlags = ['json', 'no-update-check', 'all', 'raw', 'dry-run', 'yes', 'migrate', 'uri-stdin', 'no-verify'];
+export const booleanFlags = ['check', 'json', 'no-update-check', 'all', 'raw', 'dry-run', 'yes', 'migrate', 'uri-stdin', 'no-verify'];
 
 export function usage(name, def) {
   if (name === 'skills.targets') return 'skills targets  (list Skill targets and roots)';
-  if (name === 'skills.install' || name === 'skills.status') return name.replace('.', ' ') + ' [--target NAME | --dir ROOT]' + (name === 'skills.install' ? ' [--dry-run]' : '') + '  (default: all; see skills targets)';
+  if (name === 'skills.install' || name === 'skills.status') return name.replace('.', ' ') + ' [--target NAME | --dir ROOT]' + (name === 'skills.install' ? ' [--dry-run]' : ' [--check] (exit 1 unless all current)') + '  (default: all; see skills targets)';
   if (name === 'config.set') return 'config set language en|zh  OR  config set default-profile NAME  OR  config set credential-store keychain|security|file [--migrate]';
   return [name.replace('.', ' '), def.args,
     ...(def.flags?.split(' ').map(f => booleanFlags.includes(f) ? '--' + f : '--' + f + ' ' + f.toUpperCase()) ?? [])].filter(Boolean).join(' ');

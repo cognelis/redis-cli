@@ -21,12 +21,16 @@ export function checkOutputPath(output, config) {
   if (!regular || output.endsWith(sep)) {
     fail('Expected a regular output file.');
   }
-  const dest = location(output);
-  for (const path of [config, config + '.lock', resolve(dirname(config), 'credentials')]) {
-    const reserved = location(path);
-    if (resolve(output) === resolve(path) || dest === reserved ||
-        dest.startsWith(reserved + sep) || reserved.startsWith(dest + sep)) {
-      fail('Output must not overwrite configuration, locks or managed credentials.');
-    }
+  if (overlapsOutput(output, [config, config + '.lock', resolve(dirname(config), 'credentials')])) {
+    fail('Output must not overwrite configuration, locks or managed credentials.');
   }
+}
+
+export function overlapsOutput(output, paths) {
+  const destinations = [location(output), location(resolve(output))];
+  return paths.some(path => {
+    const reserved = location(path);
+    return resolve(output) === resolve(path) || destinations.some(file =>
+      file === reserved || file.startsWith(reserved + sep) || reserved.startsWith(file + sep));
+  });
 }

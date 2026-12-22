@@ -109,6 +109,7 @@ const labels = {
   "--db": ["Select a logical database", '选择逻辑数据库'],
   "--raw": ["Print only the JSON payload", "只输出 JSON 数据"],
   "--dry-run": ["Preview without executing", "预览而不执行"],
+  "--check": ["Exit 1 unless all Skills match", "Skill 有差异时返回 1"],
   "--out-file": ["Save output to a regular file", "保存输出到普通文件"],
   "--output": ["Select the output format", "选择输出格式"],
   "--yes": ["Confirm the operation", '确认操作'],

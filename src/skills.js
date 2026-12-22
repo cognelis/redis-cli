@@ -1,5 +1,6 @@
 import { constants } from 'node:fs';
 import { lstat, open, readFile } from 'node:fs/promises';
+import { overlapsOutput } from './output-path.js';
 import { selectSkillRoots } from './skill-targets.js';
 import { dirname, join } from 'node:path';
 import pkg from '../package.json' with { type: 'json' };
@@ -34,7 +35,7 @@ async function inspect(directory, relative, expected) {
   } catch (error) { return { status: error.code === 'ENOENT' ? 'missing' : 'unreadable' }; }
 }
 
-export async function skills(action, target, dir) {
+export async function skills(action, target, dir, output) {
   const roots = selectSkillRoots(target, dir);
   const bundled = new Map(await Promise.all(managed.map(async name => [name, await readFile(new URL(name, source))])));
   const results = [];
@@ -52,6 +53,9 @@ export async function skills(action, target, dir) {
     result.status = result.unreadableFiles.length ? 'unreadable' : result.missingFiles.includes('SKILL.md') ? 'missing'
       : result.missingFiles.length || result.changedFiles.length ? 'different' : 'current';
     results.push(result);
+  }
+  if (output && overlapsOutput(output, results.flatMap(row => managed.map(file => join(row.path, file))))) {
+    fail('Output conflicts with managed Skill files.');
   }
   if (action === 'install') {
     if (results.some(result => result.unreadableFiles.length)) fail('Cannot inspect managed Skill files. Check skills status.', 'skill_unreadable', 3);

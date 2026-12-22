@@ -556,3 +556,29 @@ test('explicit file formats match piped output and config remains protected', as
     assert.equal(await readFile(file, 'utf8'), result.stdout);
   }
 });
+
+test('Skill checks keep the report and reject output over managed files', async t => {
+  const { dir, run } = await fixture(t);
+  const root = join(dir, 'project');
+  const file = join(root, 'redys-cli/references/credentials.md');
+  const status = ['skill', 'status', '--dir', root];
+  const install = ['skills', 'install', '--dir', root];
+  const check = (...flags) => exec(process.execPath, [bin, ...status, '--check', ...flags],
+    { env: { PATH: process.env.PATH, HOME: dir } });
+  await assert.rejects(check(), err => err.code === 1 && !err.stderr && JSON.parse(err.stdout).data[0].status === 'missing');
+  await run([...install, '--check'], {}, 2);
+  await run([...install, '--out-file', file], {}, 2);
+  await assert.rejects(readdir(root), { code: 'ENOENT' });
+  await run(install);
+  assert.equal(JSON.parse((await check()).stdout).data[0].status, 'current');
+  await writeFile(file, 'local');
+  const alias = join(dir, 'alias');
+  await symlink(root, alias);
+  for (const args of [status, install, [...install, '--dry-run']]) {
+    await run([...args, '--out-file', join(alias, 'redys-cli/references/credentials.md')], {}, 2);
+    assert.equal(await readFile(file, 'utf8'), 'local');
+  }
+  const report = join(root, 'report.json');
+  await assert.rejects(check('--out-file', report), { code: 1, stdout: '', stderr: '' });
+  assert.deepEqual(JSON.parse(await readFile(report, 'utf8')), await run(status));
+});

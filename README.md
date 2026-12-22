@@ -129,8 +129,10 @@ redys-cli skills install --target agents --dry-run
 redys-cli skills install --target agents
 redys-cli skills install --target trae-cn
 redys-cli skills install --dir "$PWD/.agents/skills"
-redys-cli skills status --dir "$PWD/.agents/skills" --json
+redys-cli skills status --dir "$PWD/.agents/skills" --check --json
 ```
+
+Use `--check` in CI. It exits 0 when every selected Skill is `current`, or 1 with the full report if any is missing, different or unreadable. Without this flag, a completed inspection still exits 0. Save status, install and preview reports separately from managed files.
 
 - `agents`, `codex`, `cursor`, `gemini`, `copilot`, `opencode`, `kimi` and `qwen` share a directory. Other local agents that read this directory can see the same files. `skills targets` lists names and resolved roots without probing for installed clients.
 - `claude`, `antigravity`, `trae`, `trae-cn`, `codebuddy`, `hermes`, `qoder` and `windsurf` use dedicated directories. Select them individually when needed to avoid duplicate discovery.
