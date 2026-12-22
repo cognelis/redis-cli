@@ -200,6 +200,11 @@ test('real standalone Redis: ACL, database selection, reads, writes and cursor t
     assert.deepEqual(await call('stream', 'range', 'stream'), [[id, ['field', 'value']]]);
     const batch = ['string', 'mget', 'k', 'missing', 'h', 'k', 'bytes'];
     assert.deepEqual(await call(...batch), ['你好', null, null, '你好', { base64: '/wA=' }]);
+    const batchFile = join(dir, 'batch.txt');
+    await run([...batch, '--output', 'table', '--out-file', batchFile], env);
+    const table = await readFile(batchFile, 'utf8');
+    assert.match(table, /key.*value/);
+    assert.match(table, /'k'.*你好.*\n.*'missing'.*null.*\n.*'h'.*null.*\n.*'k'.*你好.*\n.*'bytes'.*base64/);
     await run(batch, { ...env, REDIS_CLI_DISABLED_TOOLS: 'string.get' }, 3);
     await run(batch, { ...env, REDIS_CLI_CONFIRMATION_REQUIRED_TOOLS: 'string.get' }, 2);
     assert.deepEqual((await call('keys', 'scan', '--type', 'HASH', '--count', '1', '--all')).items, ['h']);

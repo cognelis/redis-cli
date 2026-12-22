@@ -3,7 +3,7 @@ name: redys-cli
 description: Use redys-cli to connect to Redis, select a logical database, find keys, read typed values, export scan results, and preview authorized writes.
 license: MIT
 metadata:
-  cli-version: 1.4.0
+  cli-version: 1.4.1
 ---
 
 # Query Redis with redys-cli

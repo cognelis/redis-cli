@@ -6,6 +6,15 @@
 
 ## 安装与快速开始
 
+在 macOS 或 Linux 上可通过 [Homebrew](https://github.com/cognelis/homebrew-tools) 安装，包含 Bash、Zsh 和 Fish 补全。Homebrew 会安装 Node.js。命令名为 `redys-cli`，可与 Redis 官方的 `redis-cli` 共存。
+
+```sh
+brew install cognelis/tools/redys-cli
+redys-cli --version
+```
+
+也可以通过 npm 安装，需要 Node.js 22 或更高版本。
+
 ```sh
 npm install --global @cognelis/redys-cli
 redys-cli --version

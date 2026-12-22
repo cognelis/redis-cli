@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 1.4.1 — 2026-12-22
+
+### Fixed
+
+- Show the key alongside each value in `string mget` table output, preserving duplicate keys, missing values and the order requested. JSON and raw output are unchanged.
+
+### Documentation
+
+- Document `brew install cognelis/tools/redys-cli` in both the English and Simplified Chinese READMEs.
+
 ## 1.4.0 — 2026-12-22
 
 ### Added

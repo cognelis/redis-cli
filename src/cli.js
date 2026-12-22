@@ -179,17 +179,17 @@ export async function main(argv = process.argv.slice(2)) {
   } else if (file) {
     let text = '';
     const stdout = new Writable({ write(chunk, encoding, done) { text += chunk.toString(); done(); } });
-    render(new Console({ stdout, colorMode: false }), data);
+    render(new Console({ stdout, colorMode: false }), data, args);
     await atomicWrite(file, text);
   } else {
-    render(console, data);
+    render(console, data, args);
   }
   if (options.raw || format !== 'json') {
     for (const warning of meta.warnings ?? []) console.error('warning: ' + warning);
   }
 }
 
-function render(printer, data) {
+function render(printer, data, args) {
   if (format === 'table' && (command === 'config.show' || command === 'profile.list')) {
     const { profiles, ...settings } = data;
     for (const [key, value] of Object.entries(settings)) printer.log(`${key}: ${value ?? '—'}`);
@@ -198,6 +198,9 @@ function render(printer, data) {
       name: p.name, access: p.access, target: p.target ?? (p.urlEnv ? '$' + p.urlEnv : '—'),
       credentialSource: p.credentialSource ?? '—',
     })));
+  }
+  else if (format === 'table' && command === 'string.mget' && Array.isArray(data)) {
+    printer.table(data.map((value, index) => ({ key: args[index], value })));
   }
   else if (format === 'table') printer.table(data && typeof data === 'object' ? data : [data]);
   else printer.log(inspect(data, { depth: null, maxArrayLength: null, maxStringLength: null, colors: false }));

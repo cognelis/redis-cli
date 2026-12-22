@@ -6,6 +6,15 @@ Inspect standalone Redis keys, values, expiry and streams from a shell or script
 
 ## Install
 
+On macOS and Linux, install with [Homebrew](https://github.com/cognelis/homebrew-tools) to include Bash, Zsh and Fish completions. Homebrew installs Node.js and the `redys-cli` command, which can coexist with the official `redis-cli`.
+
+```sh
+brew install cognelis/tools/redys-cli
+redys-cli --version
+```
+
+Alternatively, install with npm using Node.js 22 or later.
+
 ```sh
 npm install --global @cognelis/redys-cli
 redys-cli --version
