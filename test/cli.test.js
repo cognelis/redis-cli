@@ -122,6 +122,8 @@ test('completion follows command flags and suggests saved profile names offline'
   assert.equal(await complete('profile', 'use', 'stag'), 'staging');
   assert.equal(await complete('--profile', 'st'), 'staging');
   assert.equal(await complete('config', 'set', 'credential-store', 'ke'), 'keychain');
+  assert.equal(await complete('--menu', 'config', 'set', 'credential-store', 'sec'),
+    process.platform === 'darwin' ? 'security\tmacOS keychain via security\tvalue' : '');
   assert.equal(await complete('completion', 'z'), 'zsh');
   for (const shell of ['bash', 'fish', 'zsh']) {
     const { stdout } = await exec(process.execPath, [bin, 'completion', shell], { env });
@@ -389,6 +391,37 @@ test('exports local commands silently, preserves old files on validation failure
   legacy.profiles._old = {name: '_old', access: 'read-only'};
   await writeFile(path, JSON.stringify(legacy));
   assert.equal((await run(['profile', 'show', '_old'])).data.name, '_old');
+});
+
+test('switching Keychain access preserves legacy and config-scoped references without reading secrets', async t => {
+  const {dir, run} = await fixture(t);
+  const select = ['config', 'set', 'credential-store'];
+  if (process.platform !== 'darwin') {
+    await run([...select, 'security', '--migrate'], {}, 2);
+    return;
+  }
+  const path = join(dir, '.profiles.json');
+  const profiles = {};
+  for (const name of ['legacy', 'scoped']) {
+    const ref = {id: name, store: 'keychain', ...(name === 'scoped' ? {scoped: true} : {})};
+    profiles[name] = {name, access: 'read-only', target: 'redis://localhost', ref};
+  }
+  await writeFile(path, JSON.stringify({current: 'legacy', credentialStore: 'keychain', profiles}));
+  await run([...select, 'security']);
+  assert.equal((await run(['profile', 'show'])).data.credentialSource, 'keychain');
+  for (const store of ['security', 'security', 'keychain']) {
+    const {data} = await run([...select, store, '--migrate']);
+    assert.deepEqual(data, {credentialStore: store, migrated: 0});
+    for (const p of Object.values(profiles)) p.ref.store = store;
+    const config = JSON.parse(await readFile(path, 'utf8'));
+    assert.deepEqual(config.profiles, profiles);
+    assert.equal(config.pendingCredentialRemovals, undefined);
+    assert.equal((await run(['profile', 'show'])).data.credentialSource, store);
+  }
+  // An old cleanup record must never delete the active item through its other access method.
+  const pendingCredentialRemovals = [['legacy', {...profiles.legacy.ref, store: 'security'}]];
+  await writeFile(path, JSON.stringify({current: 'legacy', credentialStore: 'keychain', profiles, pendingCredentialRemovals}));
+  assert.equal((await run(['config', 'show'], {}, 3)).code, 'config_error');
 });
 
 test('credential migration verifies all profiles, keeps sources on failure, and retries retired entries', async t => {

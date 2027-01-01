@@ -5,6 +5,7 @@ Run `redys-cli config path` to identify the configuration, `redys-cli config sho
 | Command | Effect |
 |---|---|
 | `redys-cli config set credential-store keychain` | Save new or rotated credentials in the system keychain. Existing connection URLs continue to use their original stores. |
+| `redys-cli config set credential-store security --migrate` | On macOS, use `/usr/bin/security` for new and existing logins. Switching between the two Keychain access methods keeps the same items and reports zero copies. The first read may require approval. |
 | `redys-cli config set credential-store keychain --migrate` | Move the connection URLs managed by this configuration into the keychain. The response field `data.migrated` counts credentials moved. Repeating a completed migration returns zero. |
 | `redys-cli config set credential-store file --migrate` | After the user confirms plaintext storage in an interactive terminal, move credentials into owner-only files. Keep them out of shared directories and version control. |
 

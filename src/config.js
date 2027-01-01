@@ -34,6 +34,9 @@ function settings(p, o) {
   }
   return p;
 }
+// The native API and /usr/bin/security address the same Keychain account.
+const physicalStore = store => store === 'security' ? 'keychain' : store;
+
 export async function loadConfig() {
   const raw = await optionalFile(configPath).catch(() => fail('Cannot read the profile configuration.', 'config_error', 3));
   if (raw !== null) {
@@ -54,7 +57,7 @@ export async function loadConfig() {
         for (const [name, ref] of c.pendingCredentialRemovals) {
           if (typeof name !== 'string' || !ref || typeof ref.id !== 'string' || !storeName(ref.store)) throw new Error();
           const active = Object.hasOwn(c.profiles, name) && c.profiles[name].ref;
-          if (active && active.id === ref.id && active.store === ref.store) throw new Error();
+          if (active && active.id === ref.id && physicalStore(active.store) === physicalStore(ref.store)) throw new Error();
         }
       }
       if (c.current !== null && !Object.hasOwn(c.profiles, c.current)) throw new Error();
@@ -204,7 +207,11 @@ export async function setStore(backend, migrate, confirm) {
     let moved = 0;
     if (migrate) {
       for (const p of Object.values(c.profiles)) {
-        if (!p.ref || p.ref.store === backend) continue;
+        if (!p.ref) continue;
+        if (physicalStore(p.ref.store) === physicalStore(backend)) {
+          p.ref.store = backend;
+          continue;
+        }
         const target = p.target;
         await tx.store(p, await profileUrl(p), backend);
         p.target = target;

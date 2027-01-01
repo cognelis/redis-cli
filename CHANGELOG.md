@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.4.3 — 2027-01-01
+
+### Fixed
+
+- On macOS, switching between `keychain` and `security` with `--migrate` now keeps the original Keychain entries and reports zero copies. Switching no longer requests access to read and rewrite the same credentials.
+- Describe the `security` choice in English and Chinese shell completion menus.
+
 ## 1.4.2 — 2027-01-01
 
 ### Fixed

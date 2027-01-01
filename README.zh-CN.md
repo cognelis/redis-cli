@@ -54,7 +54,7 @@ redys-cli profile update staging --access read-write
 
 `auth login` 使用隐藏输入，可轮换已有凭据。自动化可将连接串经管道传给 `redys-cli --profile staging auth login --uri-stdin`；只有明确需要离线保存时才加 `--no-verify`。提升已有 profile 的写权限需要终端确认。`auth logout` 清除连接凭据并保留 profile；`profile remove NAME` 删除该 profile 和凭据。显示当前配置与路径分别用 `config show`、`config path`。
 
-含密码或 ACL 用户名的连接串默认存入系统钥匙串。配置中只保留脱敏目标和凭据引用；无认证信息的地址直接保存在配置中。支持 `redis://` 和 `rediss://`，凭据中的特殊字符需百分号编码。可用 `config set credential-store keychain|security|file` 选择后续登录的存储位置，加 `--migrate` 同时迁移现有凭据。`security` 使用 macOS 系统工具。连接串超过工具的命令缓冲区时，CLI 会通过原生接口写入同一钥匙串，macOS 可能提示授权访问。`file` 使用仅本人可读的明文文件，交互切换到文件需要确认。`REDIS_CLI_CREDENTIAL_STORE` 可覆盖新登录的存储位置，读取时使用条目保存的位置。
+含密码或 ACL 用户名的连接串默认存入系统钥匙串。配置中只保留脱敏目标和凭据引用；无认证信息的地址直接保存在配置中。支持 `redis://` 和 `rediss://`，凭据中的特殊字符需百分号编码。可用 `config set credential-store keychain|security|file` 选择后续登录的存储位置，加 `--migrate` 同时迁移现有凭据。在 macOS 上，运行 `redys-cli config set credential-store security --migrate` 可选用系统工具 `/usr/bin/security`。在 `keychain` 与 `security` 之间切换会保留原条目，复制数量为 0。首次读取可能需要授权。连接串超过工具的命令缓冲区时，CLI 会通过原生接口写入同一钥匙串，macOS 可能提示授权访问。`file` 使用仅本人可读的明文文件，交互切换到文件需要确认。`REDIS_CLI_CREDENTIAL_STORE` 可覆盖新登录的存储位置，读取时使用条目保存的位置。
 
 连接选择顺序为显式 `--profile`、`REDIS_URL`、当前 profile。环境连接默认只读，可用 `REDIS_CLI_ACCESS=read-write` 开启写入。0.1 的 `redis-agent-cli` 入口和引用环境变量的 profile 继续可用；对旧 profile 运行一次 `auth login` 即可改用持久化凭据。`REDIS_CLI_CONFIG_DIR` 仍使用原配置目录。
 
