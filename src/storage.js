@@ -64,12 +64,14 @@ export async function credential(action, name, ref, value) {
     if (store === 'security') {
       const query = ['-s', service, '-a', account];
       const line = action === 'write' ? 'add-generic-password ' + query.join(' ') + ' -X ' + Buffer.from(value).toString('hex') + '\n' : undefined;
-      if (line?.length >= 4096) fail('Connection string exceeds the macOS security input limit.');
-      const args = line ? ['-i'] : action === 'remove' ? ['delete-generic-password', ...query] : ['find-generic-password', ...query, '-w'];
-      const r = spawnSync('/usr/bin/security', args, { input: line, encoding: 'utf8', timeout: 60000 });
-      if (action === 'remove' && r.status === 44) return;
-      if (r.status !== 0) throw new Error();
-      return r.stdout.trimEnd();
+      // security -i splits long commands. Use the native API below for the same Keychain item.
+      if (!line || line.length < 4096) {
+        const args = line ? ['-i'] : action === 'remove' ? ['delete-generic-password', ...query] : ['find-generic-password', ...query, '-w'];
+        const r = spawnSync('/usr/bin/security', args, { input: line, encoding: 'utf8', timeout: 60000 });
+        if (action === 'remove' && r.status === 44) return;
+        if (r.status !== 0) throw new Error();
+        return r.stdout.trimEnd();
+      }
     }
     const { AsyncEntry } = await import('@napi-rs/keyring');
     const entry = new AsyncEntry(service, account);

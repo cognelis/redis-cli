@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.4.2 — 2027-01-01
+
+### Fixed
+
+- Save long Redis URLs through the macOS `security` backend. A trailing LF or CRLF no longer counts against the 65,536-character limit for `--uri-stdin`.
+
 ## 1.4.1 — 2026-12-22
 
 ### Fixed

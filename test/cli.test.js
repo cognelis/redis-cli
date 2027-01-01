@@ -59,6 +59,20 @@ test('configuration and profile tables show a row per profile without resolving 
   }
 });
 
+test('long credentials exclude only the final line ending and survive failed replacements', async t => {
+  const { dir, run } = await fixture(t);
+  await run(['profile', 'add', 'saved']);
+  const args = ['--profile', 'saved', 'auth', 'login', '--uri-stdin', '--no-verify'];
+  const env = { REDIS_CLI_CREDENTIAL_STORE: 'file' };
+  const uri = 'redis://:' + 'x'.repeat(65536 - 'redis://:@localhost'.length) + '@localhost';
+  const result = await run(args, env, 0, uri + '\r\n');
+  assert.equal(result.data.target, 'redis://localhost');
+  const vault = join(dir, 'credentials');
+  const path = join(vault, (await readdir(vault))[0]);
+  for (const invalid of [uri + 'x', uri + '\r\nmore']) await run(args, env, 2, invalid);
+  assert.equal(await readFile(path, 'utf8'), uri);
+});
+
 test('profiles isolate endpoints and access policy, including concurrent adds', async t => {
   const { dir, run } = await fixture(t);
   const add = ['profile', 'add', 'work', '--url-env', 'WORK_URL'];
@@ -434,6 +448,16 @@ test('credential migration verifies all profiles, keeps sources on failure, and 
   await run(store, env);
   assert.equal(JSON.parse(await readFile(file, 'utf8')).pendingCredentialRemovals, undefined);
   assert.equal((await readdir(dir)).filter(name => name.startsWith('mock-')).length, 1);
+
+  // A security write beyond the command buffer must reach the same native Keychain entry.
+  await exec(process.execPath, ['--input-type=module', '-e', `
+    import assert from 'node:assert/strict';
+    import { credential } from ${JSON.stringify(new URL('../src/storage.js', import.meta.url).href)};
+    Object.defineProperty(process, 'platform', {value: 'darwin'});
+    const value = 'redis://:' + 'x'.repeat(4096) + '@localhost';
+    await credential('write', 'long', {store:'security', id:'fixture'}, value);
+    assert.equal(await credential('read', 'long', {store:'keychain', id:'fixture'}), value);
+  `], {env: {...env, REDIS_CLI_CONFIG_DIR: dir}});
 });
 
 test('Skill repair preserves user files, respects target isolation and reports unreadable managed paths', async t => {

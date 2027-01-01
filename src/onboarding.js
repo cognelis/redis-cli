@@ -30,9 +30,11 @@ async function stdinUrl() {
   process.stdin.setEncoding('utf8');
   for await (const chunk of process.stdin) {
     uri += chunk;
-    if (uri.length > 65536) fail('Connection string is too long.');
+    if (uri.length > 65538) fail('Connection string is too long.');
   }
-  return uri.replace(/\r?\n$/, '');
+  uri = uri.replace(/\r?\n$/, '');
+  if (uri.length > 65536) fail('Connection string is too long.');
+  return uri;
 }
 export async function login(options, timeout) {
   const c = await loadConfig();

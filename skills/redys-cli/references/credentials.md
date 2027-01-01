@@ -8,7 +8,7 @@ Run `redys-cli config path` to identify the configuration, `redys-cli config sho
 | `redys-cli config set credential-store keychain --migrate` | Move the connection URLs managed by this configuration into the keychain. The response field `data.migrated` counts credentials moved. Repeating a completed migration returns zero. |
 | `redys-cli config set credential-store file --migrate` | After the user confirms plaintext storage in an interactive terminal, move credentials into owner-only files. Keep them out of shared directories and version control. |
 
-If automation sets `REDIS_CLI_CREDENTIAL_STORE`, check its value before saving credentials. Migration uses the destination named in the command. Environment references set with `--url-env`, passwordless URLs, and process-provided `REDIS_URL` retain their existing sources. macOS also supports the `security` backend.
+If automation sets `REDIS_CLI_CREDENTIAL_STORE`, check its value before saving credentials. Migration uses the destination named in the command. Environment references set with `--url-env`, passwordless URLs, and process-provided `REDIS_URL` retain their existing sources. macOS also supports the `security` backend. Long URLs may require Keychain approval when the CLI uses the native API to write the entry.
 
 Migration writes and reads back each new credential before switching the configuration. If writing or verification fails, restore access to the destination and retry. If the configuration was saved but cleanup failed, restore access to the original store and repeat the same migration to finish cleanup.
 
